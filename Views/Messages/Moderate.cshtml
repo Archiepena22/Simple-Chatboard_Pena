@@ -1,0 +1,43 @@
+@using Chatboard.Domain.Entities
+@model IReadOnlyList<Message>
+
+@{
+	ViewData["Title"] = "Moderation";
+}
+
+<h1>Moderation Queue</h1>
+
+<table class="table">
+	<thead>
+		<tr>
+			<th>Author</th>
+			<th>Content</th>
+			<th>Created</th>
+			<th></th>
+		</tr>
+	</thead>
+	<tbody>
+		@foreach (var m in Model)
+		{
+			<tr>
+				<td>@m.AuthorDisplayName</td>
+				<td>@m.Content</td>
+				<td>@m.CreatedAtUtc.UtcDateTime.ToLocalTime()</td>
+				<td class="text-end">
+					<form asp-controller="Messages" asp-action="Approve" method="post" class="d-inline">
+						<input type="hidden" name="id" value="@m.Id" />
+						<button class="btn btn-success btn-sm" type="submit">Approve</button>
+						@Html.AntiForgeryToken()
+					</form>
+					<form asp-controller="Messages" asp-action="Delete" method="post" class="d-inline ms-2">
+						<input type="hidden" name="id" value="@m.Id" />
+						<button class="btn btn-danger btn-sm" type="submit">Delete</button>
+						@Html.AntiForgeryToken()
+					</form>
+				</td>
+			</tr>
+		}
+	</tbody>
+</table>
+
+

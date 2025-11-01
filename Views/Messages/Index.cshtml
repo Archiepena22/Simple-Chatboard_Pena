@@ -1,0 +1,62 @@
+@using Chatboard.Domain.Entities
+@model IReadOnlyList<Message>
+
+@{
+	ViewData["Title"] = "Messages";
+}
+
+<h1 class="mb-3">Public Chatboard</h1>
+
+@if (TempData["Error"] is string err && !string.IsNullOrWhiteSpace(err))
+{
+	<div class="alert alert-danger">@err</div>
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-controller="Messages" asp-action="Create" method="post">
+                <div class="mb-2">
+                    <textarea name="content" class="form-control" rows="3" placeholder="Write a message..." maxlength="1000"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Post</button>
+                @Html.AntiForgeryToken()
+            </form>
+        </div>
+    </div>
+}
+else
+{
+	<p>
+		<a asp-area="Identity" asp-page="/Account/Login">Login</a> to post.
+	</p>
+}
+
+<div class="vstack gap-3">
+    @foreach (var m in Model)
+    {
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-1">
+                    <strong>@m.AuthorDisplayName</strong>
+                    <small class="text-muted">@m.CreatedAtUtc.UtcDateTime.ToLocalTime()</small>
+                </div>
+                <div class="mb-2">@m.Content</div>
+                @if (User.Identity?.IsAuthenticated == true && User.Identity?.Name == m.AuthorDisplayName || User.IsInRole("Admin"))
+                {
+                    <div>
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@m.Id">Edit</a>
+                        <form asp-action="DeleteOwn" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@m.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            @Html.AntiForgeryToken()
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+
